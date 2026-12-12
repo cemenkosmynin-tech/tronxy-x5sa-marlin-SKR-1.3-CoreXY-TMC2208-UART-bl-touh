@@ -1,0 +1,36 @@
+name: Build Marlin
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build firmware (LPC1768)
+        run: pio run -e LPC1768
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          cp .pio/build/LPC1768/firmware.bin out/
+          cp .pio/build/LPC1768/firmware.elf out/ || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/
